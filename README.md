@@ -66,5 +66,5 @@ Open multiple browser windows (or private windows) to simulate multiple players.
 ## Done By 
 - Maryam Ali 
 - Hawra fadhel
-- Khaireya
-- 
+- Khaireya Hussain
+- Alya Hasan
