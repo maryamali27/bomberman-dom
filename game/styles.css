@@ -49,13 +49,13 @@ button:disabled{ opacity:.6; cursor:not-allowed; }
 /* Space grid wrapper with faint nebula glow */
 .grid{
   display:grid; grid-template-columns: repeat(var(--cols), var(--tile)); grid-template-rows: repeat(var(--rows), var(--tile)); gap:0;
-  position:relative; isolation: isolate;
+  position:relative; isolation: isolate; contain: paint;
   background:
     radial-gradient(120% 90% at 20% 10%, rgba(6,8,20,0.0), rgba(6,8,20,0.65)),
     radial-gradient(120% 90% at 80% 80%, rgba(14,23,50,0.0), rgba(14,23,50,0.55));
   box-shadow: 0 0 0 1px rgba(30,58,138,0.25) inset, 0 8px 28px rgba(0,0,0,0.45);
 }
-.cell{ width:var(--tile); height:var(--tile); display:flex; align-items:center; justify-content:center; position:relative; }
+.cell{ width:var(--tile); height:var(--tile); display:flex; align-items:center; justify-content:center; position:relative; contain: paint; }
 /* Starfield floor tiles */
 .floor{
   background:
@@ -81,9 +81,7 @@ button:disabled{ opacity:.6; cursor:not-allowed; }
     inset 0 2px 0 rgba(255,255,255,0.05);
   border: 1px solid rgba(56,189,248,0.25);
   position: relative;
-  /* beveled energy pylon silhouette */
-  clip-path: polygon(12% 0%, 88% 0%, 100% 12%, 100% 88%, 88% 100%, 12% 100%, 0% 88%, 0% 12%);
-  /* subtle ground contact shadow - simplified for performance */
+  border-radius: 4px;
   box-shadow: 0 6px 6px rgba(0,0,0,0.35);
 }
 .wall::before{
@@ -117,10 +115,7 @@ button:disabled{ opacity:.6; cursor:not-allowed; }
     inset 0 2px 6px rgba(255,255,255,0.06),
     0 6px 12px rgba(0,0,0,0.35);
   position: relative;
-  /* irregular asteroid chunk silhouette */
-  clip-path: polygon(10% 8%, 30% 2%, 56% 6%, 82% 14%, 94% 30%, 92% 52%, 80% 78%, 54% 92%, 30% 90%, 10% 72%, 4% 50%, 8% 28%);
-  /* subtle ground contact shadow - simplified for performance */
-  box-shadow: 0 8px 7px rgba(0,0,0,0.35);
+  border-radius: 6px;
 }
 .block::before{
   /* craters - SIMPLIFIED for performance */
@@ -140,13 +135,8 @@ button:disabled{ opacity:.6; cursor:not-allowed; }
 @keyframes energy-flow{ from{ opacity:.18; transform: scale(0.985); } to{ opacity:.30; transform: scale(1.02); } }
 @keyframes energy-scan{ to{ background-position: 0, 0 200%; } }
 
-/* Minor per-tile variation to reduce uniformity */
-/* Per-tile filter effects disabled for performance */
-.grid .cell.wall:nth-of-type(4n){ }
-.grid .cell.wall:nth-of-type(6n){ }
-.grid .cell.block:nth-of-type(3n){ }
-.grid .cell.block:nth-of-type(5n){ }
-@keyframes stars-twinkle{ from{ filter: brightness(1) saturate(1); } to{ filter: brightness(1.15) saturate(1.05); } }
+/* Minor per-tile variation - removed for performance optimization */
+@keyframes stars-twinkle{ from{ opacity: 0.95; } to{ opacity: 1.05; } }
 /* Player sprite */
 .player{
   /* Game-like sprite built with layered gradients */
@@ -158,9 +148,8 @@ button:disabled{ opacity:.6; cursor:not-allowed; }
   border-radius: 10px;
   position: absolute;
   transition: transform 0.04s linear; /* used by JS to move between tiles */
-  will-change: transform;             /* keep movement smooth */
   z-index: 10;
-  image-rendering: pixelated;
+  contain: paint;
   /* Alien palette (used by ::after) - Enhanced vibrant colors */
   --skin: #00ff88;
   --skin-light: #88ffcc;
@@ -246,13 +235,12 @@ button:disabled{ opacity:.6; cursor:not-allowed; }
     inset 0 -4px 8px color-mix(in srgb, var(--suit-shadow) 30%, transparent);
   animation: idle-bounce 0.9s ease-in-out infinite alternate;
   backface-visibility: hidden;
-  filter: brightness(1.4) saturate(1.5) contrast(1.15);
   border: 2px solid color-mix(in srgb, var(--glow) 50%, transparent);
   outline: 1px solid color-mix(in srgb, var(--glow) 20%, transparent);
   outline-offset: -3px;
 }
 /* Add gentle alien wobble on top of idle bounce - DISABLED for performance */
-.player::after{ animation-name: idle-bounce; animation-duration: 0.9s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-direction: alternate; }
+.player::after{ animation-name: none; }
 /* PERFORMANCE: Disable secondary animations when moving to save FPS */
 .player.moving::after{ animation-name: none; animation: none; }
 @keyframes alien-wobble{ from{ transform: translateY(-1px) rotate(-1.2deg); } to{ transform: translateY(1px) rotate(1.2deg); } }
@@ -273,9 +261,6 @@ button:disabled{ opacity:.6; cursor:not-allowed; }
     /* Alien eye glow rings */
     radial-gradient(18% 16% at var(--eyeX1) var(--eyeY), color-mix(in srgb, var(--glow) 40%, transparent) 50%, transparent 51%),
     radial-gradient(18% 16% at var(--eyeX2) var(--eyeY), color-mix(in srgb, var(--glow) 40%, transparent) 50%, transparent 51%);
-  animation: blink 5s ease-in-out infinite;
-  will-change: transform;
-  backface-visibility: hidden;
   box-shadow: 
     inset 0 0 6px color-mix(in srgb, var(--glow) 30%, transparent);
 }
@@ -304,10 +289,7 @@ button:disabled{ opacity:.6; cursor:not-allowed; }
 /* Default placement (facing down) */
 .player .legs::before{ left: 26%; }
 .player .legs::after{ right: 26%; }
-/* Walk cycle */
-@keyframes leg-swing{ from{ transform: rotate(-16deg); } to{ transform: rotate(16deg); } }
-.player.moving .legs::before{ animation: leg-swing .35s ease-in-out infinite alternate; }
-.player.moving .legs::after{ animation: leg-swing .35s ease-in-out infinite alternate-reverse; }
+/* Walk cycle - DISABLED: animations on pseudo-elements create separate GPU layers */
 /* Directional leg placement tweaks */
 .player.dir-left .legs::before{ left: 24%; }
 .player.dir-left .legs::after{ right: 30%; }
@@ -317,12 +299,6 @@ button:disabled{ opacity:.6; cursor:not-allowed; }
 .player.dir-up .legs::after{ height: 22%; bottom: 4%; }
 .player.dir-down .legs::before,
 .player.dir-down .legs::after{ height: 28%; bottom: 1.5%; }
-/* Faster bounce while moving */
-.player.moving::after{ animation-duration: 0.55s; }
-/* Subtle motion trail while moving - no outer glow */
-.player.moving::after{
-  filter: brightness(1.4) saturate(1.5) contrast(1.15);
-}
 /* Hurt feedback: simplified flash for performance */
 .player.hurt::after{
   animation: idle-bounce 0.9s ease-in-out infinite alternate, hurt-flash 0.15s linear 0s 6;
@@ -533,7 +509,7 @@ button:disabled{ opacity:.6; cursor:not-allowed; }
 }
 .bomb{
   position:absolute; z-index:9; width: var(--tile); height: var(--tile);
-  will-change: transform;
+  contain: paint;
   /* Theming hooks */
   --bomb-base: #0b1220;            /* body base */
   --bomb-primary: #0ea5e9;         /* subtle tint/glow */
@@ -548,10 +524,6 @@ button:disabled{ opacity:.6; cursor:not-allowed; }
   left: calc((var(--tile) - (var(--tile) * 0.62)) / 2);
   top: calc((var(--tile) - (var(--tile) * 0.62)) / 2);
   transform-origin: 50% 60%;
-  /* PERFORMANCE: Reduced to single animation */
-  animation: bomb-bob 1.2s ease-in-out infinite alternate;
-  will-change: transform;
-  backface-visibility: hidden;
 }
 .bomb .wrap::after{
   /* soft shadow under bomb - optimized */
@@ -613,7 +585,6 @@ button:disabled{ opacity:.6; cursor:not-allowed; }
     1px -12px 0 0 rgba(255,255,255,0.25);
 }
 @keyframes bomb-bob{ from{ transform: translateY(-1px); } to{ transform: translateY(1px); } }
-@keyframes bomb-blink{ 0%,100%{ filter: saturate(1) brightness(1); } 50%{ filter: saturate(1.2) brightness(1.2); } }
 @keyframes ember-flicker{ from{ transform: translateY(-0.5px) scale(0.92); opacity:.85; } to{ transform: translateY(0.5px) scale(1.05); opacity:1; } }
 @keyframes spark-pop{
   0%{ transform: translate(0,0) scale(0.8); opacity:0.9; }
@@ -640,7 +611,7 @@ button:disabled{ opacity:.6; cursor:not-allowed; }
 .flame{
   position:absolute;
   z-index:8;
-  will-change: transform, opacity;
+  contain: paint;
   pointer-events:none;
   width:var(--tile);
   height:var(--tile);
@@ -655,8 +626,6 @@ button:disabled{ opacity:.6; cursor:not-allowed; }
   background: radial-gradient(circle at 50% 40%, rgba(255,200,90,0.25), rgba(255,125,40,0.08) 30%, transparent 60%);
   border-radius:50%;
   transform:translateY(6%);
-  animation: glow-pulse 1.2s ease-in-out infinite;
-  backface-visibility: hidden;
 }
 .flame .flame-core{
   position:relative;
@@ -665,10 +634,7 @@ button:disabled{ opacity:.6; cursor:not-allowed; }
   background: radial-gradient(circle at 50% 30%, #fff6d1 0%, #ffd166 20%, #fb923c 45%, #ef4444 85%);
   border-radius: 50% 50% 40% 40% / 60% 60% 40% 40%;
   transform-origin: 50% 80%;
-  animation: flame-flicker 320ms infinite ease-in-out;
   box-shadow: 0 2px 6px rgba(239,68,68,0.28);
-  backface-visibility: hidden;
-  will-change: transform;
 }
 .flame .flame-sparks{
   position:absolute;
@@ -688,10 +654,9 @@ button:disabled{ opacity:.6; cursor:not-allowed; }
   background: radial-gradient(circle, #ffd166, #fb923c);
   border-radius:50%;
   transform-origin:center;
-  animation: spark-rise 1000ms infinite ease-in-out;
   opacity:0.7;
 }
-.flame .flame-sparks::after { left:60%; top:10%; width:5px; height:5px; animation-delay: 250ms; opacity:0.6; }
+.flame .flame-sparks::after { left:60%; top:10%; width:5px; height:5px; opacity:0.6; }
 
 @keyframes flame-flicker{
   0%{ transform: translateY(0) scale(0.99); opacity:0.88; }
@@ -709,7 +674,7 @@ button:disabled{ opacity:.6; cursor:not-allowed; }
   100%{ transform: translate(-50%,-150%) scale(0); opacity:0; }
 }
 /* Power-up pickups */
-.powerup{ position:absolute; z-index:6; pointer-events:none; will-change: transform; }
+.powerup{ position:absolute; z-index:6; pointer-events:none; contain: paint; }
 .powerup .icon{
   position:absolute; inset:0; margin:auto; width: calc(var(--tile) * 0.56); height: calc(var(--tile) * 0.56);
   left: calc((var(--tile) - (var(--tile) * 0.56)) / 2);
